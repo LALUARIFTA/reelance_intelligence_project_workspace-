@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HEROES is a freelance dashboard template for projects, income, proposals, and payments." />
+  <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml" />
+  <title>HEROES — Freelance Intelligence &amp; Project Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="./assets/js/tailwind.config.js"></script>
+  <link rel="stylesheet" href="./assets/css/dashboard.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-slate-900 selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- STICKY TOPBAR (1:1 Horizontal Navigation Structure) -->
+  <header class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-slate-200/70">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-7 lg:px-10 h-[76px] flex items-center justify-between gap-4">
+
+      <!-- Left: Mobile Hamburger + Custom SVG Brand Logo (HEROES) -->
+      <div class="flex items-center gap-3 shrink-0">
+        <button id="mobile-menu-btn" type="button" aria-label="Open menu"
+          class="lg:hidden w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-slate-700 hover:text-brand-600 hover:border-brand-200 transition">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+
+        <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none">
+          <span class="w-9 h-9 rounded-full bg-brand-600 flex items-center justify-center shadow-sm group-hover:bg-brand-700 transition-colors">
+            <!-- Custom Crisp Geometric HEROES SVG Mark -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6.5 5.5H10V10.5H14V5.5H17.5V18.5H14V13.5H10V18.5H6.5V5.5Z" fill="#FFFFFF" />
+              <circle cx="17.8" cy="6.2" r="2.1" fill="#FBBF24" />
+            </svg>
+          </span>
+          <span class="text-[15px] font-bold tracking-[0.09em] text-slate-900 uppercase">HEROES</span>
+        </button>
+      </div>
+
+      <!-- Center: Horizontal Primary Navigation -->
+      <nav aria-label="Main navigation" class="hidden lg:flex items-center gap-8 text-[14px] text-slate-500">
+        <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-tab active py-1">Home</button>
+        <button type="button" data-nav="messages" onclick="navigateTo('messages')" class="nav-tab py-1 flex items-center gap-1.5">
+          Messages
+          <span id="nav-unread-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-brand-600 text-white text-[10px] font-semibold items-center justify-center">2</span>
+        </button>
+        <button type="button" data-nav="discover" onclick="navigateTo('discover')" class="nav-tab py-1">Discover</button>
+        <button type="button" data-nav="wallet" onclick="navigateTo('wallet')" class="nav-tab py-1">Wallet</button>
+        <button type="button" data-nav="projects" onclick="navigateTo('projects')" class="nav-tab py-1">Projects</button>
+      </nav>
+
+      <!-- Right: Global Search Bar + Settings + Notifications + Profile Avatar -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Global Search Input -->
+        <div class="relative hidden sm:block w-[220px] md:w-[270px] xl:w-[300px]" id="global-search-wrapper">
+          <input id="global-search-input" type="text" placeholder="Enter your search request..."
+            autocomplete="off"
+            class="w-full h-10 pl-4 pr-10 rounded-full bg-white/95 border border-slate-200/80 text-[13px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10 transition" />
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <!-- Live Search Dropdown -->
+          <div id="global-search-results" class="hidden absolute right-0 mt-2 w-[340px] bg-white rounded-2xl border border-slate-200/90 shadow-xl py-2 z-50 max-h-[380px] overflow-y-auto"></div>
+        </div>
+
+        <!-- Settings Icon Button -->
+        <button id="btn-open-settings" type="button" data-tooltip="Settings" aria-label="Settings"
+          class="w-10 h-10 rounded-full bg-white/95 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-brand-600 hover:border-brand-200 transition">
+          <i data-lucide="settings" class="w-[18px] h-[18px]"></i>
+        </button>
+
+        <!-- Notifications Bell Dropdown -->
+        <div class="relative" id="notif-wrapper">
+          <button id="btn-toggle-notif" type="button" data-tooltip="Notifications" aria-label="Notifications"
+            class="w-10 h-10 rounded-full bg-white/95 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-brand-600 hover:border-brand-200 transition relative">
+            <i data-lucide="bell" class="w-[18px] h-[18px]"></i>
+            <span id="notif-dot" class="w-2.5 h-2.5 rounded-full bg-accent-500 ring-2 ring-white absolute top-2 right-2"></span>
+          </button>
+
+          <!-- Notifications Dropdown Panel -->
+          <div id="notif-dropdown" class="hidden absolute right-0 mt-2.5 w-[330px] sm:w-[360px] bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 overflow-hidden modal-panel">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h3 class="text-[14px] font-semibold text-slate-900">Notifications</h3>
+                <span id="notif-count-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700">3 new</span>
+              </div>
+              <button type="button" onclick="markAllNotificationsRead()" class="text-[12px] font-medium text-brand-600 hover:text-brand-700">Mark all read</button>
+            </div>
+            <div id="notif-list" class="divide-y divide-slate-100 max-h-[310px] overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Profile Avatar Dropdown -->
+        <div class="relative" id="profile-wrapper">
+          <button id="btn-toggle-profile" type="button" aria-label="User menu"
+            class="relative flex items-center rounded-full p-0.5 border-2 border-transparent hover:border-brand-300 transition focus:outline-none">
+            <img src="./assets/images/avatars/user.jpg" alt="Elena Vance"
+              onerror="handleAvatarError(this, 'EV')"
+              class="w-9 h-9 rounded-full object-cover bg-brand-100" />
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white absolute bottom-0 right-0"></span>
+          </button>
+
+          <div id="profile-dropdown" class="hidden absolute right-0 mt-2.5 w-[240px] bg-white rounded-2xl border border-slate-200/90 shadow-xl py-2 z-50 modal-panel">
+            <div class="px-4 py-2.5 border-b border-slate-100">
+              <p class="text-[13.5px] font-semibold text-slate-900">Elena Vance</p>
+              <p class="text-[12px] text-slate-500">Principal Product Freelancer</p>
+              <span class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-emerald-50 text-emerald-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Available for hire
+              </span>
+            </div>
+            <div class="py-1">
+              <button type="button" onclick="closeAllDropdowns(); navigateTo('projects');" class="w-full px-4 py-2 text-left text-[13px] text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                <i data-lucide="briefcase" class="w-4 h-4 text-slate-400"></i> Manage Projects
+              </button>
+              <button type="button" onclick="closeAllDropdowns(); navigateTo('wallet');" class="w-full px-4 py-2 text-left text-[13px] text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                <i data-lucide="wallet" class="w-4 h-4 text-slate-400"></i> Earnings &amp; Payouts
+              </button>
+              <button type="button" onclick="closeAllDropdowns(); openUpgradeModal();" class="w-full px-4 py-2 text-left text-[13px] text-brand-700 font-medium hover:bg-brand-50/70 flex items-center gap-2.5">
+                <i data-lucide="sparkles" class="w-4 h-4 text-brand-600"></i> Upgrade to Pro
+              </button>
+              <button type="button" onclick="closeAllDropdowns(); openSettingsModal();" class="w-full px-4 py-2 text-left text-[13px] text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-400"></i> Workspace Settings
+              </button>
+            </div>
+            <div class="border-t border-slate-100 pt-1">
+              <button type="button" onclick="closeAllDropdowns(); confirmResetData();" class="w-full px-4 py-2 text-left text-[13px] text-rose-600 hover:bg-rose-50 flex items-center gap-2.5">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Default Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER NAVIGATION DRAWER -->
+  <div id="mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden">
+    <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"></div>
+    <div class="fixed inset-y-0 left-0 w-[280px] bg-white shadow-2xl p-6 flex flex-col justify-between z-10">
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M6.5 5.5H10V10.5H14V5.5H17.5V18.5H14V13.5H10V18.5H6.5V5.5Z" fill="#FFFFFF" />
+                <circle cx="17.8" cy="6.2" r="2.1" fill="#FBBF24" />
+              </svg>
+            </span>
+            <span class="text-[15px] font-bold tracking-[0.09em] text-slate-900">HEROES</span>
+          </div>
+          <button type="button" onclick="closeMobileDrawer()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="space-y-1.5">
+          <button type="button" data-mobile-nav="home" onclick="navigateTo('home'); closeMobileDrawer();" class="w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium flex items-center gap-3">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Home
+          </button>
+          <button type="button" data-mobile-nav="messages" onclick="navigateTo('messages'); closeMobileDrawer();" class="w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium flex items-center gap-3">
+            <i data-lucide="message-square" class="w-4 h-4"></i> Messages
+          </button>
+          <button type="button" data-mobile-nav="discover" onclick="navigateTo('discover'); closeMobileDrawer();" class="w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium flex items-center gap-3">
+            <i data-lucide="compass" class="w-4 h-4"></i> Discover
+          </button>
+          <button type="button" data-mobile-nav="wallet" onclick="navigateTo('wallet'); closeMobileDrawer();" class="w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium flex items-center gap-3">
+            <i data-lucide="wallet" class="w-4 h-4"></i> Wallet
+          </button>
+          <button type="button" data-mobile-nav="projects" onclick="navigateTo('projects'); closeMobileDrawer();" class="w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium flex items-center gap-3">
+            <i data-lucide="folder-kanban" class="w-4 h-4"></i> Projects
+          </button>
+        </div>
+      </div>
+      <div class="pt-4 border-t border-slate-100">
+        <button type="button" onclick="closeMobileDrawer(); openUpgradeModal();" class="w-full py-2.5 px-4 rounded-full bg-brand-900 text-white text-[13px] font-medium hover:bg-brand-800 transition">
+          Upgrade to HEROES Pro
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-7 lg:px-10 py-6 lg:py-8">
+
+    <!-- ==================== VIEW 1: HOME (1:1 PIXEL-PERFECT CLONE) ==================== -->
+    <section id="view-home" class="spa-view space-y-7">
+
+      <!-- TOP ROW: Income Tracker (7 cols) + Your Recent Projects (5 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+        <!-- TOP-LEFT CARD: Income Tracker -->
+        <div class="lg:col-span-7 bg-white rounded-3xl shadow-card p-6 sm:p-8 card-lift animate-enter stagger-1">
+          <!-- Card Header -->
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="max-w-[360px]">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-brand-50 border border-brand-100/80 flex items-center justify-center text-brand-600 shrink-0">
+                  <i data-lucide="credit-card" class="w-[18px] h-[18px]"></i>
+                </span>
+                <h1 class="text-[24px] sm:text-[28px] font-normal tracking-[-0.02em] text-slate-900 leading-tight">Income Tracker</h1>
+              </div>
+              <p class="mt-2.5 text-[13px] leading-[1.55] text-slate-500">
+                Track changes in income over time and access detailed data on each project and payments received
+              </p>
+            </div>
+
+            <!-- Period Selector Pill (Week / Month / Year) -->
+            <div class="relative">
+              <select id="income-period-select" aria-label="Income tracker period"
+                class="appearance-none h-10 pl-4 pr-9 rounded-full bg-white border border-slate-200/90 text-[13px] font-medium text-slate-700 hover:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 cursor-pointer transition">
+                <option value="week">Week</option>
+                <option value="month">Month</option>
+                <option value="year">Year</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+          </div>
+
+          <!-- Card Body: Left KPI (+20%) + Right Lollipop Stem-and-Dot Chart -->
+          <div class="mt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <!-- Left KPI Stat Block -->
+            <div class="sm:w-[175px] shrink-0 pb-1">
+              <div id="income-growth-kpi" class="text-[40px] sm:text-[44px] font-medium tracking-[-0.03em] text-slate-900 leading-none">+20%</div>
+              <p id="income-growth-caption" class="mt-2.5 text-[12.5px] leading-[1.45] text-slate-500">
+                This week's income is higher than last week's
+              </p>
+              <button type="button" id="income-drill-clear" onclick="clearIncomeDrillFilter()"
+                class="hidden mt-3 inline-flex items-center gap-1 text-[11.5px] font-medium text-brand-600 hover:text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">
+                <i data-lucide="x" class="w-3 h-3"></i> Clear day filter
+              </button>
+            </div>
+
+            <!-- Right Interactive Chart.js Lollipop Stem-and-Dot Chart -->
+            <div class="flex-1 min-w-0">
+              <div class="relative h-[190px] w-full">
+                <canvas id="incomeTrackerChart"></canvas>
+              </div>
+              <!-- Day Circle Pills aligned beneath each lollipop stem -->
+              <div id="income-day-pills" class="grid grid-cols-7 gap-1 mt-1.5 px-2 text-center"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOP-RIGHT SECTION: Your Recent Projects (Directly on Canvas Surface) -->
+        <div class="lg:col-span-5 pt-1 animate-enter stagger-2">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-[19px] font-medium tracking-[-0.015em] text-slate-900">Your Recent Projects</h2>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="openProjectModal()" data-tooltip="Add Project"
+                class="w-7 h-7 rounded-full bg-white border border-slate-200/90 flex items-center justify-center text-slate-600 hover:text-brand-600 hover:border-brand-300 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="navigateTo('projects')"
+                class="text-[13px] font-medium text-slate-600 underline underline-offset-4 decoration-slate-300 hover:text-brand-600 hover:decoration-brand-400 transition">
+                See all Project
+              </button>
+            </div>
+          </div>
+
+          <!-- Accordion Project Rows -->
+          <div id="home-recent-projects" class="divide-y divide-slate-200/80"></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM ROW: Let's Connect + Unlock Premium Features (7 cols) | Proposal Progress (5 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+
+        <!-- BOTTOM-LEFT 7 COLS split into 2 equal cards -->
+        <div class="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+
+          <!-- Let's Connect (Directly on Canvas Surface) -->
+          <div class="flex flex-col justify-between animate-enter stagger-3">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-[18px] font-medium tracking-[-0.015em] text-slate-900">Let's Connect</h2>
+              <button type="button" onclick="navigateTo('discover')"
+                class="text-[13px] font-medium text-slate-600 underline underline-offset-4 decoration-slate-300 hover:text-brand-600 hover:decoration-brand-400 transition">
+                See all
+              </button>
+            </div>
+
+            <div id="home-connect-list" class="space-y-3.5 flex-1 flex flex-col justify-center"></div>
+          </div>
+
+          <!-- Unlock Premium Features Card -->
+          <div class="relative overflow-hidden rounded-3xl premium-card-bg p-6 flex flex-col justify-between min-h-[212px] border border-slate-200/70 card-lift animate-enter stagger-4">
+            <!-- Decorative Dotted Halftone Wave Pattern SVG (Matches Screenshot) -->
+            <svg class="absolute -right-6 -bottom-8 w-56 h-56 opacity-45 pointer-events-none select-none" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+              <defs>
+                <pattern id="halftoneDots" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="1.5" fill="#6366F1" fill-opacity="0.32" />
+                </pattern>
+              </defs>
+              <path d="M40 200 C80 120, 120 40, 210 20 L220 220 Z" fill="url(#halftoneDots)" />
+              <path d="M10 190 C70 150, 130 95, 215 70" stroke="#4F46E5" stroke-opacity="0.16" stroke-width="18" stroke-linecap="round" stroke-dasharray="2 8" />
+              <path d="M35 215 C95 170, 145 125, 220 105" stroke="#4F46E5" stroke-opacity="0.22" stroke-width="24" stroke-linecap="round" stroke-dasharray="2 7" />
+            </svg>
+
+            <div class="relative z-10">
+              <h2 class="text-[19px] font-medium tracking-[-0.015em] text-slate-900">Unlock Premium Features</h2>
+              <p class="mt-2 text-[13px] leading-[1.5] text-slate-600 max-w-[235px]">
+                Get access to exclusive benefits and expand your freelancing opportunities
+              </p>
+            </div>
+
+            <button type="button" onclick="openUpgradeModal()"
+              class="relative z-10 mt-6 w-full h-11 px-5 rounded-full bg-white text-slate-900 text-[13.5px] font-medium shadow-soft hover:bg-brand-600 hover:text-white transition-all duration-200 flex items-center justify-between group">
+              <span>Upgrade now</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:text-white group-hover:translate-x-0.5 transition"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- BOTTOM-RIGHT 5 COLS: Proposal Progress White Card -->
+        <div class="lg:col-span-5 bg-white rounded-3xl shadow-card p-6 flex flex-col justify-between card-lift animate-enter stagger-5">
+          <!-- Header -->
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-[19px] font-medium tracking-[-0.015em] text-slate-900">Proposal Progress</h2>
+            <div class="relative flex items-center">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 pointer-events-none"></i>
+              <select id="proposal-date-select" aria-label="Proposal progress date"
+                class="appearance-none pl-7 pr-6 py-1 rounded-full text-[12.5px] font-medium text-slate-700 bg-transparent hover:bg-slate-100 focus:outline-none cursor-pointer transition">
+                <option value="apr11">April 11, 2024</option>
+                <option value="mar28">March 28, 2024</option>
+                <option value="mar14">March 14, 2024</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 absolute right-1.5 pointer-events-none"></i>
+            </div>
+          </div>
+
+          <!-- 3 Metric Columns with Colored Vertical Dividers -->
+          <div class="grid grid-cols-3 gap-2 mt-5">
+            <div class="pl-3 border-l-2 border-slate-200">
+              <p class="text-[11.5px] text-slate-500">Proposals sent</p>
+              <p id="prop-sent-val" class="mt-1 text-[28px] font-medium tracking-tight text-slate-900 leading-none">64</p>
+            </div>
+            <div class="pl-3 border-l-2 border-accent-500">
+              <p class="text-[11.5px] text-slate-500">Interviews</p>
+              <p id="prop-int-val" class="mt-1 text-[28px] font-medium tracking-tight text-slate-900 leading-none">12</p>
+            </div>
+            <div class="pl-3 border-l-2 border-brand-900">
+              <p class="text-[11.5px] text-slate-500">Hires</p>
+              <p id="prop-hire-val" class="mt-1 text-[28px] font-medium tracking-tight text-slate-900 leading-none">10</p>
+            </div>
+          </div>
+
+          <!-- Interactive Chart.js Vertical Tick-Bar Chart -->
+          <div class="relative h-[68px] w-full mt-3">
+            <canvas id="proposalProgressChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- BELOW THE FOLD ON HOME: Interactive Projects & Payments Table (Full CRUD + Bulk Actions) -->
+      <div class="bg-white rounded-3xl shadow-card p-6 sm:p-7 animate-enter">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-[18px] font-semibold text-slate-900">Active Projects &amp; Payments Ledger</h2>
+              <span id="home-table-count-pill" class="px-2.5 py-0.5 rounded-full text-[11.5px] font-medium bg-brand-50 text-brand-700">0 items</span>
+            </div>
+            <p class="text-[13px] text-slate-500 mt-0.5">Real-time synced with Income Tracker, Recent Projects, and Proposal Progress</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="home-proj-search" type="text" placeholder="Search projects, client..."
+                class="h-9 pl-9 pr-3.5 rounded-full bg-slate-50 border border-slate-200 text-[13px] focus:outline-none focus:bg-white focus:border-brand-400 w-[200px] sm:w-[220px]" />
+            </div>
+            <select id="home-proj-status-filter"
+              class="h-9 px-3.5 rounded-full bg-slate-50 border border-slate-200 text-[13px] text-slate-700 focus:outline-none focus:border-brand-400 cursor-pointer">
+              <option value="all">All Status</option>
+              <option value="Paid">Paid</option>
+              <option value="Not Paid">Not Paid</option>
+              <option value="In Review">In Review</option>
+            </select>
+            <button type="button" onclick="openProjectModal()"
+              class="h-9 px-4 rounded-full bg-brand-600 text-white text-[13px] font-medium hover:bg-brand-700 transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i> New Project
+            </button>
+          </div>
+        </div>
+
+        <!-- Bulk Action Bar -->
+        <div id="home-bulk-bar" class="hidden mb-4 px-4 py-2.5 rounded-2xl bg-brand-50 border border-brand-200/80 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-[13px] font-medium text-brand-900"><span id="home-bulk-count">0</span> projects selected</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="bulkUpdateProjectStatus('home', 'Paid')" class="px-3 py-1.5 rounded-full bg-white border border-brand-200 text-[12px] font-medium text-brand-700 hover:bg-brand-600 hover:text-white transition">Mark Paid</button>
+            <button type="button" onclick="bulkUpdateProjectStatus('home', 'Not Paid')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-[12px] font-medium text-slate-700 hover:bg-slate-800 hover:text-white transition">Mark Not Paid</button>
+            <button type="button" onclick="bulkDeleteProjects('home')" class="px-3 py-1.5 rounded-full bg-rose-600 text-white text-[12px] font-medium hover:bg-rose-700 transition">Delete Selected</button>
+          </div>
+        </div>
+
+        <!-- Responsive Table Container -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+          <table class="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[12px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 pl-4 pr-2 w-10">
+                  <input type="checkbox" id="home-select-all" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer" />
+                </th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600 select-none" onclick="sortTable('home', 'title')">
+                  <span class="inline-flex items-center gap-1">Project <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i></span>
+                </th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600 select-none" onclick="sortTable('home', 'location')">
+                  <span class="inline-flex items-center gap-1">Location <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i></span>
+                </th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600 select-none" onclick="sortTable('home', 'rate')">
+                  <span class="inline-flex items-center gap-1">Rate <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i></span>
+                </th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600 select-none" onclick="sortTable('home', 'total')">
+                  <span class="inline-flex items-center gap-1">Billed <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i></span>
+                </th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600 select-none" onclick="sortTable('home', 'status')">
+                  <span class="inline-flex items-center gap-1">Status <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i></span>
+                </th>
+                <th class="py-3 pl-3 pr-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="home-proj-tbody" class="divide-y divide-slate-100 text-[13.5px]"></tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div id="home-proj-pagination" class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12.5px] text-slate-500"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MESSAGES ==================== -->
+    <section id="view-messages" class="spa-view hidden animate-enter">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div>
+          <h1 class="text-[24px] font-semibold tracking-tight text-slate-900">Messages</h1>
+          <p class="text-[13px] text-slate-500">Direct client discussions, project briefs, and collaborator channels</p>
+        </div>
+        <button type="button" onclick="openNewMessageModal()"
+          class="h-10 px-4 rounded-full bg-brand-600 text-white text-[13px] font-medium hover:bg-brand-700 transition flex items-center gap-2 shadow-sm">
+          <i data-lucide="square-pen" class="w-4 h-4"></i> New Conversation
+        </button>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-card border border-slate-200/70 overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[580px]">
+        <!-- Left Conversations List -->
+        <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-slate-200/80 flex flex-col">
+          <div class="p-4 border-b border-slate-100 space-y-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="msg-search-input" type="text" placeholder="Search conversations..."
+                class="w-full h-9 pl-9 pr-3.5 rounded-full bg-slate-50 border border-slate-200 text-[13px] focus:outline-none focus:bg-white focus:border-brand-400" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-msg-filter="all" onclick="setMessageFilter('all')" class="msg-filter-btn px-3 py-1 rounded-full text-[12px] font-medium bg-brand-900 text-white">All</button>
+              <button type="button" data-msg-filter="unread" onclick="setMessageFilter('unread')" class="msg-filter-btn px-3 py-1 rounded-full text-[12px] font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">Unread</button>
+            </div>
+          </div>
+          <div id="msg-thread-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 max-h-[480px]"></div>
+        </div>
+
+        <!-- Right Active Chat Panel -->
+        <div class="md:col-span-8 flex flex-col bg-slate-50/40">
+          <div id="msg-active-header" class="px-6 py-4 bg-white border-b border-slate-100 flex items-center justify-between gap-3"></div>
+          <div id="msg-active-body" class="flex-1 p-6 space-y-4 overflow-y-auto max-h-[410px]"></div>
+          <form id="msg-send-form" class="p-4 bg-white border-t border-slate-100 flex items-center gap-2.5">
+            <input id="msg-reply-input" type="text" placeholder="Write a message to client..."
+              class="flex-1 h-11 px-4 rounded-full bg-slate-50 border border-slate-200 text-[13.5px] focus:outline-none focus:bg-white focus:border-brand-400" />
+            <button type="submit" class="h-11 px-5 rounded-full bg-brand-600 text-white text-[13.5px] font-medium hover:bg-brand-700 transition flex items-center gap-1.5 shrink-0">
+              <span>Send</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: DISCOVER ==================== -->
+    <section id="view-discover" class="spa-view hidden animate-enter space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-[24px] font-semibold tracking-tight text-slate-900">Discover Specialists</h1>
+          <p class="text-[13px] text-slate-500">Connect with vetted freelancers and manage your trusted network</p>
+        </div>
+        <button type="button" onclick="openContactModal()"
+          class="h-10 px-4 rounded-full bg-brand-600 text-white text-[13px] font-medium hover:bg-brand-700 transition flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="user-plus" class="w-4 h-4"></i> Add Specialist
+        </button>
+      </div>
+
+      <!-- Summary + Interactive Doughnut Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-3xl shadow-card p-5">
+            <p class="text-[12.5px] text-slate-500">Total Network</p>
+            <p id="disc-total-kpi" class="mt-2 text-[32px] font-semibold text-slate-900">0</p>
+            <p class="mt-1 text-[12px] text-brand-600 font-medium">Vetted specialists</p>
+          </div>
+          <div class="bg-white rounded-3xl shadow-card p-5">
+            <p class="text-[12.5px] text-slate-500">Connected</p>
+            <p id="disc-connected-kpi" class="mt-2 text-[32px] font-semibold text-emerald-600">0</p>
+            <p class="mt-1 text-[12px] text-slate-500">Synced to Home</p>
+          </div>
+          <div class="bg-white rounded-3xl shadow-card p-5">
+            <p class="text-[12.5px] text-slate-500">Avg. Hourly Rate</p>
+            <p id="disc-rate-kpi" class="mt-2 text-[32px] font-semibold text-slate-900">$0</p>
+            <p class="mt-1 text-[12px] text-accent-600 font-medium">Market competitive</p>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-white rounded-3xl shadow-card p-5 flex items-center justify-between gap-4">
+          <div>
+            <h3 class="text-[15px] font-semibold text-slate-900">Seniority Breakdown</h3>
+            <p class="text-[12px] text-slate-500 mt-0.5">Click legend or slice to filter table</p>
+          </div>
+          <div class="relative h-[115px] w-[220px] shrink-0">
+            <canvas id="discoverChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Specialists Table -->
+      <div class="bg-white rounded-3xl shadow-card p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="disc-search-input" type="text" placeholder="Search name, role..."
+                class="h-9 pl-9 pr-3.5 rounded-full bg-slate-50 border border-slate-200 text-[13px] focus:outline-none focus:bg-white focus:border-brand-400 w-[210px]" />
+            </div>
+            <select id="disc-level-filter" class="h-9 px-3.5 rounded-full bg-slate-50 border border-slate-200 text-[13px] text-slate-700 cursor-pointer">
+              <option value="all">All Levels</option>
+              <option value="Senior">Senior</option>
+              <option value="Middle">Middle</option>
+              <option value="Lead">Lead</option>
+            </select>
+          </div>
+          <div id="disc-bulk-bar" class="hidden flex items-center gap-2 bg-brand-50 px-3.5 py-1.5 rounded-full border border-brand-200">
+            <span class="text-[12px] font-medium text-brand-900"><span id="disc-bulk-count">0</span> selected</span>
+            <button type="button" onclick="bulkDeleteContacts()" class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11.5px] font-medium hover:bg-rose-700">Delete</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+          <table class="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[12px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 pl-4 pr-2 w-10"><input type="checkbox" id="disc-select-all" class="rounded border-slate-300 text-brand-600 cursor-pointer" /></th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortGeneric('contacts', 'name')">Specialist</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortGeneric('contacts', 'level')">Level</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortGeneric('contacts', 'rate')">Rate</th>
+                <th class="py-3 px-3">Connection</th>
+                <th class="py-3 pl-3 pr-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="disc-tbody" class="divide-y divide-slate-100 text-[13.5px]"></tbody>
+          </table>
+        </div>
+        <div id="disc-pagination" class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12.5px] text-slate-500"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: WALLET ==================== -->
+    <section id="view-wallet" class="spa-view hidden animate-enter space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-[24px] font-semibold tracking-tight text-slate-900">Wallet &amp; Payouts</h1>
+          <p class="text-[13px] text-slate-500">Monitor available balance, recurring payouts, and invoice settlements</p>
+        </div>
+        <button type="button" onclick="openTransactionModal()"
+          class="h-10 px-4 rounded-full bg-brand-600 text-white text-[13px] font-medium hover:bg-brand-700 transition flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i> Record Transaction
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="bg-brand-900 text-white rounded-3xl shadow-card p-6 relative overflow-hidden">
+          <p class="text-[12.5px] text-brand-200">Available Balance</p>
+          <p id="wallet-balance-kpi" class="mt-2 text-[34px] font-semibold tracking-tight">$0</p>
+          <p class="mt-2 text-[12px] text-emerald-300 flex items-center gap-1">
+            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Ready for instant payout
+          </p>
+        </div>
+        <div class="bg-white rounded-3xl shadow-card p-6">
+          <p class="text-[12.5px] text-slate-500">Total Settled Income</p>
+          <p id="wallet-income-kpi" class="mt-2 text-[34px] font-semibold tracking-tight text-slate-900">$0</p>
+          <p class="mt-2 text-[12px] text-slate-500">Completed client payments</p>
+        </div>
+        <div class="bg-white rounded-3xl shadow-card p-6">
+          <p class="text-[12.5px] text-slate-500">Pending Invoices</p>
+          <p id="wallet-pending-kpi" class="mt-2 text-[34px] font-semibold tracking-tight text-accent-600">$0</p>
+          <p class="mt-2 text-[12px] text-slate-500">Awaiting client clearance</p>
+        </div>
+      </div>
+
+      <!-- Interactive Wallet Cashflow Chart -->
+      <div class="bg-white rounded-3xl shadow-card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-[17px] font-semibold text-slate-900">Revenue vs. Payouts Trend</h2>
+            <p class="text-[12.5px] text-slate-500">Click legend items to toggle series visibility</p>
+          </div>
+          <select id="wallet-chart-range" class="h-9 px-3.5 rounded-full bg-slate-50 border border-slate-200 text-[13px] font-medium text-slate-700 cursor-pointer">
+            <option value="6m">Last 6 Months</option>
+            <option value="1y">Full Year</option>
+          </select>
+        </div>
+        <div class="relative h-[250px] w-full">
+          <canvas id="walletCashflowChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Interactive Transactions Table -->
+      <div class="bg-white rounded-3xl shadow-card p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="wallet-search-input" type="text" placeholder="Search invoice, client..."
+                class="h-9 pl-9 pr-3.5 rounded-full bg-slate-50 border border-slate-200 text-[13px] focus:outline-none focus:bg-white focus:border-brand-400 w-[210px]" />
+            </div>
+            <select id="wallet-status-filter" class="h-9 px-3.5 rounded-full bg-slate-50 border border-slate-200 text-[13px] text-slate-700 cursor-pointer">
+              <option value="all">All Status</option>
+              <option value="Completed">Completed</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div id="wallet-bulk-bar" class="hidden flex items-center gap-2 bg-brand-50 px-3.5 py-1.5 rounded-full border border-brand-200">
+            <span class="text-[12px] font-medium text-brand-900"><span id="wallet-bulk-count">0</span> selected</span>
+            <button type="button" onclick="bulkDeleteTransactions()" class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11.5px] font-medium hover:bg-rose-700">Delete</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+          <table class="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[12px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 pl-4 pr-2 w-10"><input type="checkbox" id="wallet-select-all" class="rounded border-slate-300 text-brand-600 cursor-pointer" /></th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortGeneric('transactions', 'title')">Description</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortGeneric('transactions', 'date')">Date</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortGeneric('transactions', 'type')">Type</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortGeneric('transactions', 'amount')">Amount</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortGeneric('transactions', 'status')">Status</th>
+                <th class="py-3 pl-3 pr-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="wallet-tbody" class="divide-y divide-slate-100 text-[13.5px]"></tbody>
+          </table>
+        </div>
+        <div id="wallet-pagination" class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12.5px] text-slate-500"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: PROJECTS ==================== -->
+    <section id="view-projects" class="spa-view hidden animate-enter space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-[24px] font-semibold tracking-tight text-slate-900">Projects &amp; Contracts</h1>
+          <p class="text-[13px] text-slate-500">Full lifecycle tracking, hourly billing, and status control</p>
+        </div>
+        <button type="button" onclick="openProjectModal()"
+          class="h-10 px-4 rounded-full bg-brand-600 text-white text-[13px] font-medium hover:bg-brand-700 transition flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add Project
+        </button>
+      </div>
+
+      <!-- Projects Chart + Stats -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white rounded-3xl shadow-card p-6">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-[16px] font-semibold text-slate-900">Billed Value by Project</h2>
+              <p class="text-[12px] text-slate-500">Click any bar to inspect project details</p>
+            </div>
+            <span class="text-[12px] font-medium text-brand-600 bg-brand-50 px-3 py-1 rounded-full">Live Synced</span>
+          </div>
+          <div class="relative h-[220px] w-full">
+            <canvas id="projectsBarChart"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-4">
+          <div class="bg-white rounded-3xl shadow-card p-5 flex flex-col justify-center">
+            <p class="text-[12.5px] text-slate-500">Total Project Value</p>
+            <p id="proj-total-val-kpi" class="mt-1.5 text-[30px] font-semibold text-slate-900">$0</p>
+            <p class="text-[12px] text-emerald-600 mt-1 font-medium">Across all active contracts</p>
+          </div>
+          <div class="bg-white rounded-3xl shadow-card p-5 flex flex-col justify-center">
+            <p class="text-[12.5px] text-slate-500">Paid Completion Rate</p>
+            <p id="proj-paid-rate-kpi" class="mt-1.5 text-[30px] font-semibold text-brand-600">0%</p>
+            <p id="proj-paid-sub-kpi" class="text-[12px] text-slate-500 mt-1">0 of 0 settled</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Interactive Projects Table -->
+      <div class="bg-white rounded-3xl shadow-card p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="proj-page-search" type="text" placeholder="Search projects..."
+                class="h-9 pl-9 pr-3.5 rounded-full bg-slate-50 border border-slate-200 text-[13px] focus:outline-none focus:bg-white focus:border-brand-400 w-[210px]" />
+            </div>
+            <select id="proj-page-status-filter" class="h-9 px-3.5 rounded-full bg-slate-50 border border-slate-200 text-[13px] text-slate-700 cursor-pointer">
+              <option value="all">All Status</option>
+              <option value="Paid">Paid</option>
+              <option value="Not Paid">Not Paid</option>
+              <option value="In Review">In Review</option>
+            </select>
+          </div>
+          <div id="proj-bulk-bar" class="hidden flex items-center gap-2 bg-brand-50 px-3.5 py-1.5 rounded-full border border-brand-200">
+            <span class="text-[12px] font-medium text-brand-900"><span id="proj-bulk-count">0</span> selected</span>
+            <button type="button" onclick="bulkUpdateProjectStatus('projects', 'Paid')" class="px-2.5 py-1 rounded-full bg-white border border-brand-200 text-[11.5px] font-medium text-brand-700">Paid</button>
+            <button type="button" onclick="bulkDeleteProjects('projects')" class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11.5px] font-medium">Delete</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+          <table class="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[12px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 pl-4 pr-2 w-10"><input type="checkbox" id="proj-select-all" class="rounded border-slate-300 text-brand-600 cursor-pointer" /></th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortTable('projects', 'title')">Project</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortTable('projects', 'location')">Location</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortTable('projects', 'rate')">Rate</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortTable('projects', 'total')">Billed</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-brand-600" onclick="sortTable('projects', 'status')">Status</th>
+                <th class="py-3 pl-3 pr-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="proj-page-tbody" class="divide-y divide-slate-100 text-[13.5px]"></tbody>
+          </table>
+        </div>
+        <div id="proj-page-pagination" class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12.5px] text-slate-500"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-[1380px] w-full mx-auto px-4 sm:px-7 lg:px-10 py-5 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-slate-400">
+    <p>HEROES Workspace demo · Changes are saved in this browser only.</p>
+    <div class="flex items-center gap-4">
+      <button type="button" onclick="openSettingsModal()" class="hover:text-brand-600 transition">Preferences</button>
+      <button type="button" onclick="openUpgradeModal()" class="hover:text-brand-600 transition">Pro Plan</button>
+      <button type="button" onclick="confirmResetData()" class="hover:text-rose-600 transition">Reset Demo Data</button>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS & SLIDE-OVER DRAWERS ==================== -->
+
+  <!-- 1. Generic Modal Container (Project / Contact / Transaction / New Message / Settings / Upgrade / Confirm) -->
+  <div id="app-modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="app-modal-box" class="bg-white rounded-3xl shadow-2xl w-full max-w-[520px] overflow-hidden modal-panel max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h3 id="app-modal-title" class="text-[17px] font-semibold text-slate-900">Modal</h3>
+        <button type="button" onclick="closeModal()" aria-label="Close modal"
+          class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="app-modal-body" class="p-6 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- 2. Detail Slide-Over Drawer -->
+  <div id="detail-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end">
+    <div class="bg-white w-full max-w-[440px] h-full shadow-2xl flex flex-col drawer-panel">
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="detail-drawer-title" class="text-[17px] font-semibold text-slate-900">Item Details</h3>
+        <button type="button" onclick="closeDrawer()" aria-label="Close drawer"
+          class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="detail-drawer-body" class="p-6 flex-1 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- 3. Toast Notification Stack -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-[360px] pointer-events-none"></div>
+
+  <script src="./assets/js/demo-data.js"></script>
+  <script src="./assets/js/dashboard.js"></script>
+</body>
+</html>

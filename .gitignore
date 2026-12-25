@@ -1,0 +1,6 @@
+# Local graph artifacts
+/graphify-out/
+
+# OS metadata
+.DS_Store
+Thumbs.db

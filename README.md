@@ -1,6 +1,6 @@
 # HEROES — Freelance Project Workspace
 
-Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA)
+Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA) · [Portofolio](https://porto.laluarif.site/)
 
 A responsive dashboard template for freelancers to track income, proposals, projects, and payments. The demo opens without an account.
 
